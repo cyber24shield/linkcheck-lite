@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220"><meta name="description" content="Check whether a website is reachable and measure its response time.">
+<title>LinkCheck Lite — Website status checker</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--line:#26364d;--muted:#91a2b9;--text:#eef4ff;--blue:#75aaff;--green:#35d39a;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#1d3a62 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(760px,calc(100% - 36px));margin:auto;padding:46px 0}.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.03em}.mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#1d3b60;color:#9fc5ff;font-size:19px}
+.hero{text-align:center;padding:64px 0 34px}.eyebrow{color:#9fc5ff;font-size:12px;font-weight:750;letter-spacing:.16em;text-transform:uppercase}.hero h1{font-size:clamp(34px,7vw,54px);line-height:1.06;letter-spacing:-.055em;margin:15px 0}.hero p{color:var(--muted);max-width:510px;margin:auto}
+.panel{background:rgba(17,28,46,.92);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 24px 80px #0003}.form{display:flex;gap:10px}.form input{flex:1;min-width:0;border:1px solid #354a66;background:#0b1525;color:var(--text);padding:15px 16px;border-radius:11px;font-size:15px;outline:none}.form input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #6ea8fe22}.form button{border:0;border-radius:11px;padding:0 21px;background:var(--blue);color:#081323;font-weight:800;cursor:pointer}.form button:disabled{opacity:.6;cursor:wait}.hint{color:var(--muted);font-size:12px;margin:12px 2px 0}
+.result{margin-top:16px;display:none}.result.show{display:block}.result-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.pill{font-size:12px;font-weight:750;padding:5px 10px;border-radius:99px;background:#173d35;color:#70e3b7}.pill.down{background:#45272c;color:#ff9b9b}.target{color:var(--muted);font-size:13px;overflow-wrap:anywhere;margin-top:8px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.stat{background:#0c1728;border:1px solid #23354d;border-radius:12px;padding:13px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:19px;margin-top:4px}.error{color:#ff9b9b;margin-top:12px;font-size:13px;display:none}.error.show{display:block}
+.history{margin-top:26px}.history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.history h2{font-size:14px;margin:0}.clear{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px}.history-list{display:grid;gap:8px}.history-item{display:flex;justify-content:space-between;gap:10px;padding:11px 13px;border:1px solid #22334a;border-radius:10px;font-size:13px}.history-item span:first-child{overflow-wrap:anywhere}.history-item span:last-child{white-space:nowrap;color:var(--muted)}.empty{color:var(--muted);font-size:13px;padding:10px 0}footer{text-align:center;color:#73849c;font-size:12px;margin-top:34px}
+@media(max-width:540px){.wrap{padding-top:28px}.hero{padding:50px 0 28px}.panel{padding:16px}.form{flex-direction:column}.form button{padding:14px}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:16px}}
+</style></head>
+<body><main class="wrap">
+<div class="brand"><div class="mark">↗</div>LinkCheck <span style="color:#8eabcf">Lite</span></div>
+<section class="hero"><div class="eyebrow">Simple website monitoring</div><h1>Is your website<br>up and running?</h1><p>Check a website in seconds. Get its HTTP status and response time with one click.</p></section>
+<section class="panel">
+<form class="form" id="check-form"><input id="website" type="text" placeholder="Enter a website, e.g. example.com" autocomplete="url" required maxlength="2048" aria-label="Website URL"><button id="check-button" type="submit">Check website ↗</button></form>
+<div class="hint">Checks public websites from our server. No account needed.</div><div class="error" id="error" role="alert"></div>
+<div class="result" id="result" aria-live="polite"><div class="result-top"><strong>Check result</strong><span class="pill" id="status-pill">Online</span></div><div class="target" id="target"></div>
+<div class="stats"><div class="stat"><small>HTTP STATUS</small><strong id="http-status">—</strong></div><div class="stat"><small>RESPONSE TIME</small><strong id="response-time">—</strong></div><div class="stat"><small>METHOD</small><strong id="method">—</strong></div></div></div>
+</section>
+<section class="history"><div class="history-head"><h2>Recent checks</h2><button class="clear" id="clear-history" type="button">Clear history</button></div><div class="history-list" id="history-list"><div class="empty">Your recent checks will appear here.</div></div></section>
+<footer>LinkCheck Lite · A tiny tool for a more reliable web.</footer></main>
+<script>
+const form=document.querySelector("#check-form"),input=document.querySelector("#website"),button=document.querySelector("#check-button"),errorBox=document.querySelector("#error"),resultBox=document.querySelector("#result"),historyList=document.querySelector("#history-list");
+let history=[];try{history=JSON.parse(localStorage.getItem("linkcheck-history")||"[]");if(!Array.isArray(history))history=[]}catch{history=[]}
+function renderHistory(){historyList.replaceChildren();if(!history.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Your recent checks will appear here.";historyList.append(empty);return}history.slice(0,6).forEach(item=>{const row=document.createElement("div");row.className="history-item";const site=document.createElement("span");site.textContent=item.url;const status=document.createElement("span");status.textContent=item.online?"Online · "+item.status:"Unavailable";row.append(site,status);historyList.append(row)})}
+renderHistory();
+form.addEventListener("submit",async event=>{event.preventDefault();errorBox.classList.remove("show");resultBox.classList.remove("show");button.disabled=true;button.textContent="Checking…";
+try{const response=await fetch("/api/check",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({url:input.value})});let data;try{data=await response.json()}catch{throw new Error("The server returned an invalid response.")}if(!response.ok)throw new Error(data.error||"Check failed.");
+document.querySelector("#status-pill").textContent=data.online?"Website is reachable":"Website unavailable";document.querySelector("#status-pill").classList.toggle("down",!data.online);document.querySelector("#target").textContent=data.url;document.querySelector("#http-status").textContent=data.status??"No response";document.querySelector("#response-time").textContent=data.responseTimeMs+" ms";document.querySelector("#method").textContent=data.method;resultBox.classList.add("show");history.unshift(data);history=history.slice(0,6);try{localStorage.setItem("linkcheck-history",JSON.stringify(history))}catch{}renderHistory();
+}catch(error){errorBox.textContent=error.message||"Something went wrong. Please try again.";errorBox.classList.add("show")}finally{button.disabled=false;button.textContent="Check website ↗"}});
+document.querySelector("#clear-history").addEventListener("click",()=>{history=[];try{localStorage.removeItem("linkcheck-history")}catch{}renderHistory()});
+</script></body></html>
