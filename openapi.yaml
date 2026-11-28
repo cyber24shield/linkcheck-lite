@@ -1,20 +1,20 @@
-openapi: 3.0.3
+openapi: "3.0.0"
 info:
-  title: LinkCheck Lite
-  version: 1.0.0
-  description: Check whether a public website responds over HTTP or HTTPS and measure response time.
+  title: "LinkCheck Lite"
+  version: "1.0.0"
+  description: "Check whether a public website responds over HTTP or HTTPS and measure response time."
 servers:
-  - url: https://linkcheck-lite.cyber24shield.workers.dev
-    description: Production Cloudflare Worker
+  - url: "https://linkcheck-lite.cyber24shield.workers.dev"
+    description: "Production Cloudflare Worker"
 paths:
   /api/health:
     get:
-      operationId: getHealth
-      summary: Check API health
-      description: Returns the service health and version.
+      operationId: "getHealth"
+      summary: "Check API health"
+      description: "Returns the service health and version."
       responses:
-        '200':
-          description: API is healthy.
+        "200":
+          description: "API is healthy."
           content:
             application/json:
               schema:
@@ -25,15 +25,15 @@ paths:
                     example: true
                   service:
                     type: string
-                    example: LinkCheck Lite
+                    example: "LinkCheck Lite"
                   version:
                     type: string
-                    example: 1.0.0
+                    example: "1.0.0"
   /api/check:
     post:
-      operationId: checkWebsite
-      summary: Check a website
-      description: Checks a public HTTP or HTTPS website and returns its HTTP status and response time.
+      operationId: "checkWebsite"
+      summary: "Check a website"
+      description: "Checks a public HTTP or HTTPS website and returns its HTTP status and response time."
       requestBody:
         required: true
         content:
@@ -46,10 +46,10 @@ paths:
                 url:
                   type: string
                   format: uri
-                  example: https://example.com
+                  example: "https://example.com"
       responses:
-        '200':
-          description: Website check completed. A connection failure is represented in the response body.
+        "200":
+          description: "Website check completed. Connection failures are represented in the response body."
           content:
             application/json:
               schema:
@@ -71,9 +71,11 @@ paths:
                     format: date-time
                   method:
                     type: string
-                    enum: [HEAD, GET]
-        '400':
-          description: Invalid request or unsupported/private target URL.
+                    enum:
+                      - "HEAD"
+                      - "GET"
+        "400":
+          description: "Invalid request or unsupported/private target URL."
           content:
             application/json:
               schema:
@@ -81,5 +83,5 @@ paths:
                 properties:
                   error:
                     type: string
-        '405':
-          description: Method not allowed.
+        "405":
+          description: "Method not allowed."
