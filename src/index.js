@@ -28,7 +28,7 @@ function validateTarget(input) {
   let url;
   try {
     const value = input.trim();
-    url = new URL(/^https?:\/\//i.test(value) ? value : \`https://\${value}\`);
+    url = new URL(/^https?:\/\//i.test(value) ? value : "https://" + value);
   } catch {
     throw new Error("That URL doesn't look valid. Try example.com.");
   }
