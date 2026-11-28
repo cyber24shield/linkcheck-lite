@@ -1,0 +1,85 @@
+openapi: 3.0.3
+info:
+  title: LinkCheck Lite
+  version: 1.0.0
+  description: Check whether a public website responds over HTTP or HTTPS and measure response time.
+servers:
+  - url: https://linkcheck-lite.cyber24shield.workers.dev
+    description: Production Cloudflare Worker
+paths:
+  /api/health:
+    get:
+      operationId: getHealth
+      summary: Check API health
+      description: Returns the service health and version.
+      responses:
+        '200':
+          description: API is healthy.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  service:
+                    type: string
+                    example: LinkCheck Lite
+                  version:
+                    type: string
+                    example: 1.0.0
+  /api/check:
+    post:
+      operationId: checkWebsite
+      summary: Check a website
+      description: Checks a public HTTP or HTTPS website and returns its HTTP status and response time.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - url
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  example: https://example.com
+      responses:
+        '200':
+          description: Website check completed. A connection failure is represented in the response body.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+                  online:
+                    type: boolean
+                  status:
+                    type: integer
+                    nullable: true
+                  statusText:
+                    type: string
+                  responseTimeMs:
+                    type: integer
+                  checkedAt:
+                    type: string
+                    format: date-time
+                  method:
+                    type: string
+                    enum: [HEAD, GET]
+        '400':
+          description: Invalid request or unsupported/private target URL.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        '405':
+          description: Method not allowed.
