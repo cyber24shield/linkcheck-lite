@@ -36,8 +36,7 @@ function validateTarget(input) {
 
   const host = url.hostname.toLowerCase().replace(/^\\[|\\]$/g, "");
   if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
-      host === "::1" || host.startsWith("fc") || host.startsWith("fd") ||
-      host.startsWith("fe80:") || isPrivateIPv4(host)) {
+      host.endsWith(".internal") || host.includes(":") || isPrivateIPv4(host)) {
     throw new Error("Private or local network addresses cannot be checked.");
   }
   url.hash = "";
